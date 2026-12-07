@@ -80,7 +80,7 @@ Details (Turkish): [docs/OLCUMLER.md](docs/OLCUMLER.md)
 
 ## Quick start
 
-Models are on the [Releases](https://github.com/ksglmehmet/Dogalgaz_Sayac_Okuma_Projesi/releases) page:
+Models are on the [Releases](https://github.com/ksglmehmet/natural-gas-meter-reading/releases) page:
 
 ```bash
 python modeller/indir.py --sunucu

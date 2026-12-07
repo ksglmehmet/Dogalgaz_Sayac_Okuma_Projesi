@@ -2,7 +2,7 @@
 
 Doğalgaz sayacı fotoğrafından endeksi okuyan hattın Python uygulaması: komut satırı (`sayac-oku`),
 HTTP servisi (FastAPI) ve ölçüm araçlarının ortak kodu. Depo kökündeki
-[README](https://github.com/ksglmehmet/Dogalgaz_Sayac_Okuma_Projesi#readme) projenin tamamını anlatır.
+[README](https://github.com/ksglmehmet/natural-gas-meter-reading#readme) projenin tamamını anlatır.
 
 ## Kurulum
 

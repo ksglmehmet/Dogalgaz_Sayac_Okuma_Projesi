@@ -78,7 +78,7 @@ Ayrıntı: [docs/OLCUMLER.md](docs/OLCUMLER.md)
 
 ## Hızlı başlangıç
 
-Modeller [Releases](https://github.com/ksglmehmet/Dogalgaz_Sayac_Okuma_Projesi/releases) sayfasındadır:
+Modeller [Releases](https://github.com/ksglmehmet/natural-gas-meter-reading/releases) sayfasındadır:
 
 ```bash
 python modeller/indir.py --sunucu

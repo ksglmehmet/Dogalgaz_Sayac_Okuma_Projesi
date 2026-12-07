@@ -22,7 +22,7 @@ Paket pub.dev'de yayımlanmaz; depodan `path` ya da `git` bağımlılığıyla e
 dependencies:
   sayac_okuma_hatti:
     git:
-      url: https://github.com/ksglmehmet/Dogalgaz_Sayac_Okuma_Projesi
+      url: https://github.com/ksglmehmet/natural-gas-meter-reading
       path: mobil/sayac_okuma_hatti
 ```
 

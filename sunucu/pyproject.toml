@@ -53,7 +53,7 @@ test = [
 sayac-oku = "sayac_okuma.cli:main"
 
 [project.urls]
-Kaynak = "https://github.com/ksglmehmet/Dogalgaz_Sayac_Okuma_Projesi"
+Kaynak = "https://github.com/ksglmehmet/natural-gas-meter-reading"
 
 [tool.setuptools]
 packages = ["sayac_okuma"]

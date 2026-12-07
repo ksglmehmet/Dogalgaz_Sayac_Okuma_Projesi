@@ -18,7 +18,7 @@ import sys                                      # çıkış kodu
 import urllib.request                           # indirme
 from pathlib import Path                        # dosya yolları
 
-DEPO = "ksglmehmet/Dogalgaz_Sayac_Okuma_Projesi"
+DEPO = "ksglmehmet/natural-gas-meter-reading"
 VARSAYILAN_SURUM = "v1.0.0"
 KLASOR = Path(__file__).resolve().parent        # modeller/
 SUNUCU = ["tambur_obb.pt", "rakam_ocr.onnx"]

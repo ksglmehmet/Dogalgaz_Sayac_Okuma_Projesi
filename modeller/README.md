@@ -1,6 +1,6 @@
 # Modeller
 
-Eğitilmiş modeller git deposunda değil, **[GitHub Releases](https://github.com/ksglmehmet/Dogalgaz_Sayac_Okuma_Projesi/releases)**
+Eğitilmiş modeller git deposunda değil, **[GitHub Releases](https://github.com/ksglmehmet/natural-gas-meter-reading/releases)**
 sayfasındadır. İndirmek ve sağlama toplamını doğrulamak için (depo kökünde):
 
 ```bash

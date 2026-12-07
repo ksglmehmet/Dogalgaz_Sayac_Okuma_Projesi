@@ -3,8 +3,8 @@
 Üç kullanım biçimi var; hepsinde önce modelleri indirin (depo kökünde):
 
 ```bash
-git clone https://github.com/ksglmehmet/Dogalgaz_Sayac_Okuma_Projesi
-cd Dogalgaz_Sayac_Okuma_Projesi
+git clone https://github.com/ksglmehmet/natural-gas-meter-reading
+cd natural-gas-meter-reading
 python modeller/indir.py --sunucu        # tambur_obb.pt + rakam_ocr.onnx (~41 MB)
 ```
 
