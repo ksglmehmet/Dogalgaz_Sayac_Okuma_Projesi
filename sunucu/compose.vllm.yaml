@@ -1,0 +1,41 @@
+# İsteğe bağlı: OCR'ı PaddleOCR-VL ile (vLLM, NVIDIA GPU) yapmak.
+#   docker compose -f compose.yaml -f compose.vllm.yaml up -d --build
+# .env'e ayrıca VLLM_API_KEY yazın (servis ile vLLM arasındaki anahtar; istemciler bilmez).
+#
+# Değerler projenin ilk kurulumunda (NVIDIA L4, 24 GB, aynı anda ~200 saha okuyucusu) ölçülerek seçildi;
+# kendi donanımınıza göre ayarlayın. vLLM argümanlarının anlamı: docs/KURULUM.md § vLLM.
+# Not: aynı kırpıntılarda ince ayarlı ONNX modeli VL'den daha doğru okudu (docs/OLCUMLER.md); VL'yi
+# seçmenin nedeni kendi verinizde daha iyi ölçmeniz olmalı.
+services:
+  vllm-ocr:
+    image: vllm/vllm-openai:v0.33.0
+    container_name: vllm-ocr
+    command:
+      - --model=PaddlePaddle/PaddleOCR-VL-1.6
+      - --served-model-name=PaddlePaddle/PaddleOCR-VL-1.6
+      - --trust-remote-code               # PaddleOCR-VL transformers'ta hazır bulunmayan bir mimari
+      - --port=30001
+      - --gpu-memory-utilization=0.45     # GPU belleğinin en çok %45'i (aynı kartta başka iş için yer)
+      - --max-num-seqs=224                # üst güvenlik sınırı; asıl sınır servisin kabul kontrolü (8)
+      - --max-num-batched-tokens=16384
+      - --disable-prefix-caching          # OCR görevleri önek önbelleğinden fayda görmüyor
+      - --mm-processor-cache-gb=0         # her görsel farklı; görsel önbelleği gereksiz
+    environment:
+      VLLM_API_KEY: ${VLLM_API_KEY:?VLLM_API_KEY .env içinde olmalı}
+    volumes:
+      - hf-onbellek:/root/.cache/huggingface   # model bir kez iner, yeniden başlatmada inmez
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]
+    # Port dışarı açılmaz: vLLM'e yalnızca api servisi (aynı Docker ağı içinden) ulaşır.
+    restart: unless-stopped
+
+  api:
+    environment:
+      OCR_MOTORU: vllm
+      VLLM_URL: http://vllm-ocr:30001/v1/chat/completions
+    depends_on: [vllm-ocr]
+
+volumes:
+  hf-onbellek:

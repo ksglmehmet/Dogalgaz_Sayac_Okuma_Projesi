@@ -1,0 +1,51 @@
+# Her push ve PR'da: Python testleri ve Flutter paketinin testleri/analizi.
+# Modeller ve fotoğraflar gerekmez (testler sahte YOLO/OCR ve çizilmiş tamburla çalışır).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sunucu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: sunucu/pyproject.toml
+      - run: pip install -e ".[test]"
+      - run: pytest -q
+
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.38.5
+          channel: stable
+          cache: true
+      - name: Paket testleri
+        working-directory: mobil/sayac_okuma_hatti
+        run: |
+          flutter pub get
+          flutter test
+          flutter analyze
+      - name: Örnek uygulama analizi
+        working-directory: mobil/ornek_uygulama
+        run: |
+          # Modeller git'te değil (Releases); analiz için boş yer tutucular
+          mkdir -p assets/modeller
+          touch assets/modeller/tambur_yolo.tflite assets/modeller/tambur_yolo_serit.tflite assets/modeller/rakam_ocr.onnx
+          flutter pub get
+          flutter analyze

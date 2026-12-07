@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- titret(): okuma kesinleşince telefonu titretmek için (normal izin, kullanıcıya sorulmaz).
+         Uygulamanın manifestine Android derlemesi otomatik ekler. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+</manifest>

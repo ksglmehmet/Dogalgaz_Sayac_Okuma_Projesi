@@ -1,0 +1,62 @@
+# Python paketi: sayac_okuma (okuma hattı, HTTP servisi, komut satırı).
+# Kurulum seçenekleri (sunucu/ klasöründe):
+#   pip install -e ".[test]"           # yalnızca testler (model, ultralytics, onnxruntime gerekmez)
+#   pip install -e ".[yerel]"          # komut satırı: sayac-oku foto.jpg (YOLO + ONNX OCR, işlemci)
+#   pip install -e ".[sunucu,yerel]"   # HTTP servisi (Docker imajı bunu kurar)
+# PyTorch'un yalnızca işlemci sürümü için önce:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sayac-okuma"
+version = "1.0.0"
+description = "Doğalgaz sayacı fotoğrafından endeks okuma: YOLO OBB + renkten ondalık sınırı + rakam OCR"
+readme = "README.md"
+license = "AGPL-3.0-only"
+requires-python = ">=3.11"
+keywords = ["ocr", "yolo", "gas-meter", "meter-reading", "paddleocr", "fastapi"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+]
+# Çekirdek: görüntü işleri (tambur.py). Sürümler testlerin geçtiği sürümlere sabitlendi.
+dependencies = [
+    "numpy==2.5.4",
+    "opencv-python-headless==5.0.0.93",
+    "pillow==13.0.0",
+]
+
+[project.optional-dependencies]
+# HTTP servisi
+sunucu = [
+    "fastapi==0.162.0",
+    "uvicorn==0.54.0",
+    "python-multipart==0.0.33",   # FastAPI'nin dosya yüklemesini okuyabilmesi için
+    "httpx==0.28.1",              # vLLM'e eşzamansız istek (vllm motoru)
+]
+# Modelleri çalıştırmak: YOLO (ultralytics, PyTorch) ve ince ayarlı rakam OCR'ı (ONNX Runtime)
+yerel = [
+    "ultralytics==8.4.212",
+    "onnxruntime==1.32.0",
+]
+# Testler: modeller sahte nesneyle değiştirilir
+test = [
+    "sayac-okuma[sunucu]",
+    "pytest==9.2.0",
+]
+
+[project.scripts]
+sayac-oku = "sayac_okuma.cli:main"
+
+[project.urls]
+Kaynak = "https://github.com/ksglmehmet/Dogalgaz_Sayac_Okuma_Projesi"
+
+[tool.setuptools]
+packages = ["sayac_okuma"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

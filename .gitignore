@@ -1,0 +1,72 @@
+# --- Gizli bilgiler: anahtarlar yalnızca sunucudaki .env dosyasında durur -----------------
+.env
+.env.*
+*.key
+*.pem
+*.keystore
+*.jks
+key.properties
+
+# --- Veri: sayaç fotoğrafları depoya girmez ---------------------------------------------
+# Fotoğraflar kişisel veri içerebilir (sayaç seri no, adres, tesisat no). Kendi verinizi
+# veri/ klasöründe tutun; bu klasör git dışıdır. (Bkz. docs/VERI_VE_GIZLILIK.md)
+*.jpg
+*.jpeg
+*.JPG
+*.JPEG
+*.heic
+*.webp
+veri/
+degerlendirme/
+inceleme/
+
+# --- Modeller: git'e değil GitHub Releases'e konur (modeller/README.md) -------------------
+*.pt
+*.onnx
+*.tflite
+*.pdparams
+*.pdiparams
+*.pdopt
+modeller/*
+!modeller/README.md
+!modeller/indir.py
+!modeller/SHA256SUMS
+runs/
+runs_py/
+
+# --- Python --------------------------------------------------------------------------
+__pycache__/
+*.pyc
+.venv/
+.venv-*/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# --- Flutter / Android ----------------------------------------------------------------
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+**/android/local.properties
+**/android/.gradle/
+**/android/app/debug
+**/android/app/profile
+**/android/app/release
+**/android/gradlew
+**/android/gradlew.bat
+**/android/gradle/wrapper/gradle-wrapper.jar
+**/GeneratedPluginRegistrant.*
+**/android/app/.cxx/
+*.iml
+.idea/
+*.apk
+*.aab
+
+# --- Diğer ----------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.log

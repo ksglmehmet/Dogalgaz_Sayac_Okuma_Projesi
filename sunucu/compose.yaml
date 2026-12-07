@@ -1,0 +1,34 @@
+# Sayaç okuma API servisi.
+#   cp env.example .env            # anahtarı yaz: SAYAC_API_KEY=$(openssl rand -hex 32)
+#   python ../modeller/indir.py --sunucu
+#   docker compose up -d --build
+#   curl http://localhost:30002/health
+# Varsayılan OCR "onnx": her şey işlemcide çalışır, GPU gerekmez.
+# PaddleOCR-VL (GPU) ile çalıştırmak için: compose.vllm.yaml (docs/KURULUM.md § vLLM).
+name: sayac-okuma
+services:
+  api:
+    build: .
+    image: sayac-okuma:1.0.0
+    container_name: sayac-okuma
+    ports:
+      - "30002:30002"             # sunucunun 30002 portu → konteynerin 30002 portu
+    env_file: .env                # SAYAC_API_KEY ve isteğe bağlı ayarlar (env.example)
+    environment:
+      YOLO_MODEL: /srv/modeller/tambur_obb.pt
+      OCR_MODEL: /srv/modeller/rakam_ocr.onnx
+    volumes:
+      # Modeller imaja girmez; bu klasör salt okunur (:ro) bağlanır. Yeni model = yalnızca dosya değişir,
+      # sonra: docker compose restart
+      - ../modeller:/srv/modeller:ro
+    restart: unless-stopped
+    # Docker her 30 saniyede /health'e bakar; `docker ps`'te (healthy) görünür.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:30002/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s           # açılışta modeller yüklenir
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "5"}

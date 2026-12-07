@@ -1,0 +1,6 @@
+# Satır sonları depoda LF; Windows'ta düzenlenen dosyalar sunucuda (Linux) bozulmasın.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.svg text

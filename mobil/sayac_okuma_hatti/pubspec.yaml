@@ -1,0 +1,30 @@
+# Sayaç okuma hattı: Flutter eklenti paketi (yalnızca Android).
+# Uygulamaya ekleme: README.md § Kurulum. Modeller pakete gömülü değildir; uygulamanın varlıklarına konur.
+name: sayac_okuma_hatti
+description: "Doğalgaz sayacı endeksini cihazda okur: YOLO (LiteRT) + kırmızı sınır + OCR (ONNX Runtime)."
+version: 1.0.0
+publish_to: 'none' # pub.dev'e gönderilmez; depodan path ya da git bağımlılığıyla kullanılır
+
+environment:
+  sdk: ^3.10.4
+  flutter: '>=3.38.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  tflite_flutter: ^0.12.1 # LiteRT (YOLO); Android'de LiteRT 1.4.0
+  onnxruntime: ^1.4.1 # ONNX Runtime (OCR)
+  image: ^4.13.1 # PNG üretmek (sonuç görüntüleri) ve bilgisayardaki sınama aracı
+  ffi: ^2.2.0 # LiteRT'nin hata mesajlarını yakalamak (lib/src/litert_hata.dart)
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: io.github.ksglmehmet.sayac_okuma_hatti
+        pluginClass: SayacOkumaHattiPlugin
