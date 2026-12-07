@@ -56,7 +56,7 @@ print(r.json()["endeks"])
 | `tambur_bulunamadi` | YOLO tambur bulamadı (güven < `YOLO_GUVEN`) | Yeniden çek (yakın, düz, gölgesiz) ya da elle gir |
 | `ondalik_alan_bulunamadi` | Tamburda kırmızı alan bulunamadı; OCR yapılmadı | Yeniden çek (flaşsız, yansımasız) ya da elle gir |
 | `endeks_okunamadi` | OCR hiç rakam okumadı | Yeniden çek ya da elle gir |
-| `dusuk_ocr_guveni` | OCR güveni `OCR_EN_AZ_GUVEN`'in altında (yalnızca eşik verildiyse) | Yeniden çek ya da elle gir |
+| `dusuk_ocr_guveni` | OCR güveni `OCR_EN_AZ_GUVEN`'in (varsayılan 0,85) altında | Yeniden çek ya da elle gir |
 
 Teşhis modunda (`ham=true`) ek alan: `teshis: {kutular: [{sinif, guven}], ocr_ham: "..."}`.
 

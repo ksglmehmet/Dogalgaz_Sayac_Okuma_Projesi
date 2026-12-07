@@ -23,7 +23,7 @@ from .yolo import tambur_sec                    # en güvenli tamburu seçmek
 TAMBUR_BULUNAMADI = "tambur_bulunamadi"         # YOLO tambur bulamadı (güven < eşik)
 ONDALIK_ALAN_BULUNAMADI = "ondalik_alan_bulunamadi"   # tamburda kırmızı (ondalık) alan bulunamadı; OCR yapılmadı
 ENDEKS_OKUNAMADI = "endeks_okunamadi"           # OCR hiç rakam okumadı
-DUSUK_OCR_GUVENI = "dusuk_ocr_guveni"           # OCR güveni eşiğin altında (eşik verildiyse; varsayılan kapalı)
+DUSUK_OCR_GUVENI = "dusuk_ocr_guveni"           # OCR güveni eşiğin altında (varsayılan eşik 0,85)
 
 
 def sn(t0):
@@ -66,7 +66,7 @@ def tambur_hazirla(veri, bulucu, en_az_guven=0.50):
 async def sonuclandir(bulgu, ocr_oku, adimlar, en_az_ocr_guven=0.0):
     """OCR ve karar. ocr_oku: async fonksiyon, jpeg → (metin, güven ya da None).
 
-    en_az_ocr_guven > 0 ise OCR güveni bunun altındaki okuma reddedilir (endeks null, "dusuk_ocr_guveni").
+    OCR güveni en_az_ocr_guven'in altındaki okuma reddedilir (endeks null, "dusuk_ocr_guveni"); 0 = kapalı.
     Yalnızca güven veren motorda (ONNX) uygulanır. adimlar listesine yapılan işleri ekler.
     Döner: (endeks, uyari, teşhis).
     """
@@ -124,7 +124,7 @@ class Okuyucu:
     """Sunucusuz okuma (komut satırı ve ölçüm araçları için): YOLO + ince ayarlı ONNX OCR, aynı süreçte."""
 
     def __init__(self, yolo_modeli, ocr_modeli, yolo_gorsel=1024, yolo_cihaz="cpu", en_az_guven=0.50,
-                 en_az_ocr_guven=0.0):
+                 en_az_ocr_guven=0.85):
         from .ocr import RakamOcr               # onnxruntime yalnızca burada gerekir
         from .yolo import TamburBulucu          # ultralytics yalnızca burada gerekir
         self.bulucu = TamburBulucu(yolo_modeli, gorsel=yolo_gorsel, cihaz=yolo_cihaz)

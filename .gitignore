@@ -17,6 +17,8 @@ key.properties
 *.heic
 *.webp
 veri/
+# İstisna: README örnekleri (barkod gizlenmiş, yalnızca sayaç ön yüzü kırpılmış, EXIF yok)
+!docs/gorseller/ornek_*.jpg
 degerlendirme/
 inceleme/
 

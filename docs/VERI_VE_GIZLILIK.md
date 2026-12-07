@@ -5,6 +5,7 @@
 | Var | Yok |
 |---|---|
 | Kaynak kod, testler, belgeler | Sayaç fotoğrafları (eğitim, doğrulama, sınav) |
+| README'deki beş örnek görsel (`docs/gorseller/ornek_*.jpg`): barkod piksellendi, fotoğraf sayacın ön yüzüne kırpıldı, EXIF yok; kalan yazılar marka, model, teknik değerler, tip onay numaraları ve üreticinin baskılı fabrika adresi | |
 | Eğitilmiş modeller (GitHub Releases) | Etiket dosyaları ve fotoğraf listeleri |
 | Toplu ölçüm sonuçları (oranlar, sayılar) | Fotoğraf başına sonuçlar, dosya adları |
 | | Sunucu adresleri, anahtarlar, iç sistemlere ait bilgiler |

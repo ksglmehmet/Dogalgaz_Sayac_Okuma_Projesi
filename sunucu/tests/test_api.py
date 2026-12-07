@@ -77,8 +77,16 @@ def test_dusuk_ocr_guveni_esik_verilince_reddedilir(istemci, monkeypatch):
     assert cevap["endeks"] is None and cevap["uyari"] == "dusuk_ocr_guveni"
 
 
-def test_esik_kapaliyken_guven_bakilmaz(istemci):
-    assert ayarlar.OCR_EN_AZ_GUVEN == 0                          # varsayılan kapalı
+def test_varsayilan_esik_085_ustu_gecer(istemci):
+    assert ayarlar.OCR_EN_AZ_GUVEN == 0.85                       # varsayılan eşik
+    assert gonder(istemci, sayac_resmi()).json()["endeks"] == "015595"   # sahte OCR güveni 0.97
+
+
+def test_esik_sifirsa_guven_bakilmaz(istemci, monkeypatch):
+    async def dusuk(jpeg):
+        return "015595", 0.10
+    monkeypatch.setattr(api, "ocr_oku", dusuk)
+    monkeypatch.setattr(ayarlar, "OCR_EN_AZ_GUVEN", 0.0)          # 0 = kapalı
     assert gonder(istemci, sayac_resmi()).json()["endeks"] == "015595"
 
 

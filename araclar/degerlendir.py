@@ -109,7 +109,7 @@ def main():
     ap.add_argument("--dosya-adindan", action="store_true", help="endeksi dosya adının başından al")
     ap.add_argument("--yolo", default=str(KOK / "modeller" / "tambur_obb.pt"), help="--yerel: YOLO modeli")
     ap.add_argument("--ocr", default=str(KOK / "modeller" / "rakam_ocr.onnx"), help="--yerel: OCR modeli")
-    ap.add_argument("--ocr-guven", type=float, default=0.0, help="--yerel: OCR güven eşiği (0 = kapalı)")
+    ap.add_argument("--ocr-guven", type=float, default=0.85, help="--yerel: OCR güven eşiği (0 = kapalı)")
     ap.add_argument("--cikti", default=str(KOK / "degerlendirme"), help="sonuç klasörlerinin kökü")
     ap.add_argument("--onceki", help="önceki koşunun ozet.json'ı (farklar yazılır)")
     a = ap.parse_args()

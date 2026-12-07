@@ -42,10 +42,10 @@ OCR_MOTORU = os.environ.get("OCR_MOTORU", "onnx").strip().lower()
 OCR_MODEL = os.environ.get("OCR_MODEL", "/srv/modeller/rakam_ocr.onnx")
 
 # OCR güveni (0–1, okunan rakamların olasılık ortalaması) bunun altındaysa endeks dönmez:
-# endeks null, uyari "dusuk_ocr_guveni". Yalnızca "onnx" motorunda (VL güven vermez). Varsayılan 0: kapalı.
-# Ölçüm (saha seti, 150 fotoğraf): 0,85'te 3 yanlış okuma engellendi, hiçbir doğru okuma kaybolmadı; ama eşik
-# aynı sette seçildiği için iyimserdir, kendi verinizde ölçün (docs/OLCUMLER.md § OCR güven eşiği).
-OCR_EN_AZ_GUVEN = float(os.environ.get("OCR_EN_AZ_GUVEN", "0"))
+# endeks null, uyari "dusuk_ocr_guveni". Yalnızca "onnx" motorunda (VL güven vermez). 0 verilirse kapalı.
+# 0,85 ölçümle seçildi (saha seti, 150 fotoğraf): 3 yanlış okuma engellendi, hiçbir doğru okuma kaybolmadı.
+# Eşik aynı sette seçildiği için iyimserdir; kendi verinizde ölçün (docs/OLCUMLER.md § OCR güven eşiği).
+OCR_EN_AZ_GUVEN = float(os.environ.get("OCR_EN_AZ_GUVEN", "0.85"))
 
 # "vllm" motoru: vLLM'in OpenAI uyumlu adresi, modelin sunulduğu ad ve (varsa) vLLM'in kendi anahtarı.
 # vLLM anahtarı yalnızca bu servis ile vLLM arasında kullanılır; istemciler bilmez.

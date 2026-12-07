@@ -54,8 +54,8 @@ def main(argv=None):
     ap.add_argument("--cihaz", default="cpu", help='YOLO cihazı: "cpu" ya da GPU numarası ("0")')
     ap.add_argument("--gorsel", type=int, default=1024, help="YOLO girdi boyu (model 1024 ile eğitildi)")
     ap.add_argument("--guven", type=float, default=0.50, help="tambur sayılacak en az YOLO güveni")
-    ap.add_argument("--ocr-guven", type=float, default=0.0,
-                    help="OCR güveni bunun altındaysa endeks dönmez (0 = kapalı; docs/OLCUMLER.md)")
+    ap.add_argument("--ocr-guven", type=float, default=0.85,
+                    help="OCR güveni bunun altındaysa endeks dönmez (varsayılan 0.85; 0 = kapalı; docs/OLCUMLER.md)")
     ap.add_argument("--json", help="her fotoğrafın tam cevabını bu .jsonl dosyasına yaz")
     ap.add_argument("--kaydet", help="tambur ve kırpıntı görüntülerini bu klasöre yaz (inceleme için)")
     ap.add_argument("--ayrinti", action="store_true", help="adımları ekrana yaz")

@@ -11,7 +11,7 @@ Akış (hat.py):
 Uç noktalar:
   POST /sayac-oku  → Fotoğraf alır. Cevap: endeks, uyari, sure_sn, adimlar
                      uyari: null | "tambur_bulunamadi" | "ondalik_alan_bulunamadi" | "endeks_okunamadi"
-                            | "dusuk_ocr_guveni" (yalnızca OCR_EN_AZ_GUVEN verildiyse)
+                            | "dusuk_ocr_guveni" (OCR güveni < OCR_EN_AZ_GUVEN, varsayılan 0,85)
                      ?ham=true: süre sınırı yok, sona "teshis" (YOLO kutuları, OCR'ın ham metni) eklenir.
   GET  /health     → Servis ayakta mı? Anahtar istemez (izleme araçları için).
   Belgeler: /docs (Swagger arayüzü), docs/API.md.

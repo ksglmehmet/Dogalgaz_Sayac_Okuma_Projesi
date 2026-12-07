@@ -35,6 +35,7 @@ abstract final class OkumaDurumu {
   static const tamburBulunamadi = 'tambur_bulunamadi'; // YOLO tambur bulamadı (güven < 0,50)
   static const ondalikAlanBulunamadi = 'ondalik_alan_bulunamadi'; // tamburda kırmızı alan bulunamadı
   static const endeksOkunamadi = 'endeks_okunamadi'; // OCR hiç rakam okumadı
+  static const dusukOcrGuveni = 'dusuk_ocr_guveni'; // OCR güveni eşiğin altında (varsayılan 0,85)
 }
 
 /// Bir okumanın sonucu ve adım süreleri (isolate'ler arasında gönderilebilir düz veri).
@@ -91,20 +92,23 @@ class SayacOkuyucu {
   /// dikdörtgen girdili model (ör. 640 × 384) verilirse gri dolgu hesaplanmaz, YOLO kısalır. Verilmezse
   /// şerit de [yoloVarlik] ile okunur. İkinci model açılışa kendi GPU hazırlık süresini ekler.
   /// [gpu]: false ise YOLO doğrudan işlemcide açılır.
+  /// [ocrEnAzGuven]: OCR güveni bunun altındaysa endeks dönmez ([OkumaDurumu.dusukOcrGuveni]); 0 = kapalı.
+  /// 0,85 sunucuyla aynıdır; saha setinde 3 yanlışı engelledi, doğru kaybı olmadı (docs/OLCUMLER.md).
   static Future<SayacOkuyucu> yukle({
     String yoloVarlik = 'assets/modeller/tambur_yolo.tflite',
     String ocrVarlik = 'assets/modeller/rakam_ocr.onnx',
     String? seritYoloVarlik,
     bool gpu = true,
+    double ocrEnAzGuven = 0.85,
   }) async {
     Future<Uint8List> oku(String ad) async => (await rootBundle.load(ad)).buffer.asUint8List(); // varlığı oku
     return baytlardanYukle(await oku(yoloVarlik), await oku(ocrVarlik),
-        seritYolo: seritYoloVarlik == null ? null : await oku(seritYoloVarlik), gpu: gpu);
+        seritYolo: seritYoloVarlik == null ? null : await oku(seritYoloVarlik), gpu: gpu, ocrEnAzGuven: ocrEnAzGuven);
   }
 
   /// Modelleri bayt olarak verir (ör. sonradan indirilen model dosyaları için).
   static Future<SayacOkuyucu> baytlardanYukle(Uint8List yolo, Uint8List ocr,
-      {Uint8List? seritYolo, bool gpu = true}) async {
+      {Uint8List? seritYolo, bool gpu = true, double ocrEnAzGuven = 0.85}) async {
     final gelen = ReceivePort(); // işçiden gelen mesajlar
     final isolate = await Isolate.spawn(_isciBaslat, <Object?>[
       gelen.sendPort,
@@ -113,6 +117,7 @@ class SayacOkuyucu {
       TransferableTypedData.fromList([ocr]),
       gpu,
       seritYolo == null ? null : TransferableTypedData.fromList([seritYolo]), // isteğe bağlı şerit YOLO'su
+      ocrEnAzGuven, // OCR güven eşiği
     ]);
     final bekleyen = <int, Completer<OkumaSonucu>>{};
     final hazir = Completer<(SendPort, int, String)>(); // işçinin "hazırım" mesajı
@@ -173,7 +178,7 @@ Future<void> _isciBaslat(List<Object?> a) async {
   final _Hat hat;
   final sw = Stopwatch()..start();
   try {
-    hat = _Hat(bayt(2), bayt(3), a[4] as bool, a[5] == null ? null : bayt(5));
+    hat = _Hat(bayt(2), bayt(3), a[4] as bool, a[5] == null ? null : bayt(5), a[6] as double);
   } catch (e) {
     ana.send(['yuklenemedi', '$e']);
     return;
@@ -281,9 +286,10 @@ class _Hat {
   late final _Yolo _yolo; // tambur bulucu (fotoğraf; şerit YOLO'su yoksa şerit de)
   _Yolo? _seritYolo; // isteğe bağlı: canlı şerit için dikdörtgen girdili YOLO
   late final OrtSession _ocr; // OCR oturumu
+  final double _ocrEnAzGuven; // OCR güven eşiği (0 = kapalı)
   String bilgi = ''; // yükleme bilgisi
 
-  _Hat(Uint8List yoloBayt, Uint8List ocrBayt, bool gpu, Uint8List? seritBayt) {
+  _Hat(Uint8List yoloBayt, Uint8List ocrBayt, bool gpu, Uint8List? seritBayt, this._ocrEnAzGuven) {
     final sw = Stopwatch()..start();
     _yolo = _Yolo(yoloBayt, gpu: gpu);
     final msYolo = sw.elapsedMilliseconds; // GPU'nun modeli hazırlaması dahil
@@ -401,6 +407,8 @@ class _Hat {
     s.ocrGuven = o.guven;
     if (o.metin.isEmpty) {
       s.durum = OkumaDurumu.endeksOkunamadi;
+    } else if (o.guven < _ocrEnAzGuven) {
+      s.durum = OkumaDurumu.dusukOcrGuveni; // belirsiz okuma: endeks dönmez (sunucuyla aynı kural)
     } else {
       s.endeks = o.metin; // endeks = okunan bütün rakamlar (v2.7.0 kuralı)
       s.durum = OkumaDurumu.tamam;

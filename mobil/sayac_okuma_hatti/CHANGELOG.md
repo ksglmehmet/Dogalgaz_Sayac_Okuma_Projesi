@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## Yayımlanmamış
+
+- OCR güven eşiği: `yukle(ocrEnAzGuven: 0.85)`; güveni altındaki okuma `OkumaDurumu.dusukOcrGuveni` döner (sunucuyla aynı kural).
+
 ## 1.0.0
 
 İlk açık kaynak sürüm.

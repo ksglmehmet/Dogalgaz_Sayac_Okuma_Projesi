@@ -16,7 +16,7 @@ yüzden hat **emin olamadığında sayı uydurmaz**: `endeks: null` ve nedenini 
 | `tambur_bulunamadi` | YOLO güveni 0,50 ve üstü bir tambur bulamadı |
 | `ondalik_alan_bulunamadi` | Tamburda kırmızı (ondalık) alan bulunamadı; OCR hiç yapılmaz |
 | `endeks_okunamadi` | OCR hiç rakam okumadı |
-| `dusuk_ocr_guveni` | OCR güveni eşiğin altında (isteğe bağlı, varsayılan kapalı; § 3.4) |
+| `dusuk_ocr_guveni` | OCR güveni eşiğin altında (varsayılan 0,85; § 3.4) |
 
 Hedef "%100 okuma" değildir; hedef **dönen sayının güvenilir olmasıdır**. Ölçümlerde bu yüzden doğruluğun
 yanında "güvenilirlik" (dönen endekslerin doğru olanı) ve "yanlış" sayısı ayrıca izlenir.
@@ -138,12 +138,13 @@ net okunan sayaçlar ikinci okumayla sınıra takıldığı için 6 sn'ye çıka
 - CORS varsayılan kapalıdır; tarayıcıdan erişim gerekirse kaynaklar tek tek verilir.
 - Konteyner yetkisiz bir kullanıcıyla çalışır; modeller salt okunur bağlanır.
 
-### 3.4 OCR güven eşiği (isteğe bağlı)
+### 3.4 OCR güven eşiği (0,85)
 
 ONNX motoru her okumaya bir güven verir (okunan rakamların olasılık ortalaması). Saha setinde yanlış
-okumaların bir kısmı düşük güvenliydi; `OCR_EN_AZ_GUVEN=0.85` 3 yanlışı engelledi, hiçbir doğruyu
-kaybettirmedi. Ama eşik aynı sette seçildiği için iyimserdir; **varsayılan kapalıdır**, kendi
-verinizde ölçüp açın.
+okumaların bir kısmı düşük güvenliydi; eşik 0,85 3 yanlışı engelledi, hiçbir doğruyu kaybettirmedi.
+"Belirsizse reddet" ilkesine uyduğu için **varsayılan açıktır** (sunucu ve mobil). Eşik aynı sette
+seçildiği için iyimserdir; kendi verinizde ölçün. Kapatmak için `OCR_EN_AZ_GUVEN=0`
+(mobilde `yukle(ocrEnAzGuven: 0)`). VL motoru güven vermediği için orada uygulanmaz.
 
 ## 4. Denenip bırakılanlar
 

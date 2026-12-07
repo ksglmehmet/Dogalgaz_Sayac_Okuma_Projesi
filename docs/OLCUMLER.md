@@ -16,8 +16,8 @@ kendi verinizle aynı ölçümleri `araclar/degerlendir.py` ile yapabilirsiniz.
 
 ## Uçtan uca: sunucu hattı (v1.0.0)
 
-`python araclar/degerlendir.py <saha sınav seti> --yerel` — YOLO `tambur_obb.pt` (1024, işlemci), karma
-kırmızı sınır, ONNX rakam OCR'ı:
+`python araclar/degerlendir.py <saha sınav seti> --yerel --ocr-guven 0` — YOLO `tambur_obb.pt` (1024, işlemci),
+karma kırmızı sınır, ONNX rakam OCR'ı, güven eşiği kapalı (eşikli sonuç aşağıda):
 
 | | Sonuç |
 |---|---|
@@ -48,8 +48,16 @@ Aynı koşuda OCR güveni (0–1) ile doğru/yanlış ilişkisi: doğru okumalar
 | 0,90 | 3 | 1 |
 | 0,95 | 5 | 1 |
 
-Eşik aynı sette seçilirse iyimser olur; bu yüzden varsayılan **kapalıdır**. Kendi sınav setinizde
-`--ocr-guven` ile ölçün.
+Varsayılan eşik **0,85**. Bu sette etkisi (150 fotoğraf, okunamaz 4 dahil):
+
+| | Eşik yok | Eşik 0,85 |
+|---|---|---|
+| Tam doğru | 137 | 137 |
+| Doğru reddedilen (okunamaz fotoğrafta null) | 0 | 2 |
+| Yanlış endeks | 13 | 10 |
+| Dönen endekslerin doğru olanı | %91,3 | %93,2 |
+
+Eşik aynı sette seçildiği için iyimserdir; kendi sınav setinizde `--ocr-guven` ile ölçün.
 
 ## OCR seçimi (aynı kırpıntılar)
 

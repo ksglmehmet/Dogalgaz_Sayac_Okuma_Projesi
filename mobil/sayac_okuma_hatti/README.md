@@ -76,7 +76,7 @@ final sonuc = await okuyucu.fotografOku(jpegBaytlari);
 if (sonuc.durum == OkumaDurumu.tamam) {
   print('${sonuc.endeks} (OCR güveni ${sonuc.ocrGuven})');
 } else {
-  print('okunamadı: ${sonuc.durum}'); // tambur_bulunamadi, ondalik_alan_bulunamadi, endeks_okunamadi
+  print('okunamadı: ${sonuc.durum}'); // tambur_bulunamadi, ondalik_alan_bulunamadi, endeks_okunamadi, dusuk_ocr_guveni
 }
 ```
 
@@ -114,7 +114,7 @@ void kareGeldi(CameraImage kare) {
 | Alan | Anlamı |
 |---|---|
 | `endeks` | Okunan rakamlar, kırmızının solundaki **bütün** rakamlar (G4'te 5, G16'da 6–7 hane). Okunamadıysa `null` |
-| `durum` | `OkumaDurumu.tamam`, `tamburBulunamadi`, `ondalikAlanBulunamadi`, `endeksOkunamadi` |
+| `durum` | `OkumaDurumu.tamam`, `tamburBulunamadi`, `ondalikAlanBulunamadi`, `endeksOkunamadi`, `dusukOcrGuveni` (OCR güveni < `yukle(ocrEnAzGuven:)`, varsayılan 0,85) |
 | `ocrGuven` | OCR'ın güveni (0–1): okunan rakamların olasılık ortalaması |
 | `yoloGuven` | Tamburun YOLO güveni (0–1); 0,50'nin altı tambur sayılmaz |
 | `sureMs` | Adım adım süreler (ms), `Toplam` dahil |

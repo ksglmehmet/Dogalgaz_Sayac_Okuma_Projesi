@@ -1,119 +1,132 @@
-# Doğalgaz Sayaç Okuma
+# Natural Gas Meter Reading
 
-[![Lisans: AGPL-3.0](https://img.shields.io/badge/lisans-AGPL--3.0-blue.svg)](LICENSE)
+🇬🇧 **English** · 🇹🇷 [Türkçe](README_TR.md)
+
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776ab)
 ![Flutter](https://img.shields.io/badge/flutter-3.38%2B-02569b)
 
-Mekanik doğalgaz sayacının fotoğrafından **endeksi** otomatik okuyan hat. Sahadaki el terminalinde
-internetsiz ya da sunucuda HTTP servisi olarak çalışır.
+Reads the **index** (consumption in m³) of mechanical natural gas meters from a photo. Runs offline on the
+field worker's handheld device or as an HTTP service on a server.
 
-> **EN:** Reads the index of mechanical gas meters from a photo: YOLO11-OBB finds the digit drum, the red
-> decimal area is located by colour, and a fine-tuned PP-OCRv6 model reads only the digits on its left.
-> Runs on-device (Flutter) or as a FastAPI service. 93.8 % exact on a held-out field set. AGPL-3.0.
+![Example: YOLO finds the drum, the red boundary is found from colour, index 048765](docs/gorseller/ornek_1.jpg)
 
-![Tambur, kırmızı sınır ve endeks](docs/gorseller/tambur.svg)
+*Real field photos. Barcodes are hidden and photos are cropped to the meter face. More examples [below](#examples).*
 
-## Neden?
+## Why?
 
-Saha okuyucusu sayacın barkodunu okutur, endeksi gözüyle okuyup elle girer. Bu yavaş ve hataya açıktır.
-Amacımız endeksi aynı fotoğraftan otomatik okumak. Temel ilkemiz şu: **emin değilsek sayı uydurmayız.**
-Yanlış endeks yanlış fatura demektir. Okunamayan endeks ise yalnızca elle girilir. Bu yüzden hat, emin
-olmadığında `null` döner ve nedenini söyler.
+A meter reader scans the meter's barcode, reads the index by eye and types it in. This is slow and
+error-prone. Our goal is to read the index automatically from the same photo. One rule drives the design:
+**if we are not sure, we don't guess.** A wrong index means a wrong bill. A missing index just means the
+reader types it in. So the pipeline returns `null` with a reason whenever it is unsure.
 
-## Nasıl çalışır?
+## How it works
 
 ```mermaid
 flowchart LR
-  A[Fotoğraf] --> B[YOLO OBB<br/>tamburu bul] --> C[Düz kes] --> D[Kırmızı sınır<br/>renkten] --> E[OCR<br/>yalnızca rakam] --> F[Endeks]
+  A[Photo] --> B[YOLO OBB<br/>find the drum] --> C[Deskew & crop] --> D[Red boundary<br/>from colour] --> E[OCR<br/>digits only] --> F[Index]
 ```
 
-1. **Tamburu bul:** YOLO11s-OBB, rakam çarklarını eğik kutuyla bulur. Kutu düzleştirilip paysız kesilir.
-2. **Ondalığı ayır:** Kırmızı (ondalık) alanın başladığı yer piksel renginden bulunur (Lab a\*, sonra HSV).
-3. **Oku:** Yalnızca kırmızının solu okunur. Okunan bütün rakamlar endekstir (G4'te 5, G16'da 6–7 hane).
+1. **Find the drum:** YOLO11s-OBB finds the digit wheels as a rotated box. The box is deskewed and cropped
+   without padding.
+2. **Separate the decimals:** the start of the red (decimal) area is found from pixel colour (Lab a\*, then
+   HSV).
+3. **Read:** only the part left of the red area is read. All digits read are the index (5 on G4 meters,
+   6–7 on G16). If OCR confidence is below 0.85, no index is returned.
 
-## Gelişim süreci
+## How the project evolved
 
-| Aşama | Ne yaptık | Neden değiştirdik |
+| Stage | What we did | Why we moved on |
 |---|---|---|
-| **1. Sunucu, kural tabanlı** | Büyük bir görsel dil modeli (PaddleOCR-VL, GPU) tam fotoğrafı okudu, endeksi kurallarla seçtik | Seri no ve telefon numarası endeksle karıştı. Her yeni sayaç tipi yeni bir kural istedi |
-| **2. Sunucu, YOLO hattı** | Önce YOLO ile tamburu bulduk, sonra yalnızca tamburu okuduk. İkinci okuma ve kurallar kalktı | Okuma basitleşti ve daha güvenilir oldu |
-| **3. Mobil** | Hattı Flutter paketine taşıdık. Küçük OCR modelini kendi kırpıntılarımızla ince ayarladık | Sunucu her fotoğrafın ağdan taşınmasını ve yüzlerce eşzamanlı istek için GPU kapasitesi istiyordu. Cihazda bu yük yok. İnce ayarlı küçük model büyük modelden daha doğru okudu |
-| **4. Açık kaynak** | Kodu, belgeleri ve modelleri yayımladık | Ultralytics YOLO AGPL-3.0 lisanslı |
+| **1. Server, rule-based** | A large vision-language model (PaddleOCR-VL, GPU) read the whole photo; rules picked the index | Serial and phone numbers were mistaken for the index. Every new meter type needed a new rule |
+| **2. Server, YOLO pipeline** | First find the drum with YOLO, then read only the drum. No second reading, no rules | Reading became simpler and more reliable |
+| **3. Mobile** | Moved the pipeline into a Flutter package. Fine-tuned a small OCR model on our own crops | The server had to move every photo over the network and needed GPU capacity for hundreds of concurrent requests. On the device that load is gone. The fine-tuned small model read more accurately than the large one |
+| **4. Open source** | Published the code, docs and models | Ultralytics YOLO is AGPL-3.0 licensed |
 
-Mobil ve sunucu hattı aynı modelleri kullanır. Kesme ve kırmızı sınır kodu Python ile Dart'ta satır satır
-aynıdır. Eşdeğerlik ölçülerek doğrulandı.
+The mobile and server pipelines use the same models. The cropping and red-boundary code is identical line
+by line in Python and Dart; equivalence was verified by measurement.
 
-## Teknolojiler
+## Examples
 
-| Katman | Teknoloji |
+Different meter types and conditions: red frame, red background, a dark photo with faded red, a prepaid electronic meter.
+
+<table>
+<tr><td><img src="docs/gorseller/ornek_2.jpg" alt="Index 01483" width="420"></td><td><img src="docs/gorseller/ornek_3.jpg" alt="Index 20345" width="420"></td></tr>
+<tr><td><img src="docs/gorseller/ornek_4.jpg" alt="Index 00395, dark photo" width="420"></td><td><img src="docs/gorseller/ornek_5.jpg" alt="Index 22104, prepaid meter" width="420"></td></tr>
+</table>
+
+## Technologies
+
+| Layer | Technology |
 |---|---|
-| Tambur tespiti | Ultralytics YOLO11s-OBB (PyTorch); mobilde LiteRT (GPU) |
-| Görüntü işleme | OpenCV (sunucu), aynı işlemlerin saf Dart karşılığı (mobil) |
-| Rakam okuma | PaddleOCR PP-OCRv6 small, ince ayarlı, ONNX Runtime. İsteğe bağlı PaddleOCR-VL (vLLM) |
-| Sunucu | Python, FastAPI, Docker |
-| Mobil | Flutter, Kotlin (Android) |
+| Drum detection | Ultralytics YOLO11s-OBB (PyTorch); LiteRT (GPU) on mobile |
+| Image processing | OpenCV (server), a pure-Dart port of the same operations (mobile) |
+| Digit reading | PaddleOCR PP-OCRv6 small, fine-tuned, ONNX Runtime. Optional PaddleOCR-VL (vLLM) |
+| Server | Python, FastAPI, Docker |
+| Mobile | Flutter, Kotlin (Android) |
 
-## Sonuçlar
+## Results
 
-Hiçbir eğitime girmemiş saha seti, sahada çekilmiş 146 fotoğraf:
+A field set that was never used for training, 146 photos taken in the field:
 
-| | |
+| Metric | Value |
 |---|---|
-| Tam doğru endeks | **%93,8** |
-| OCR: ince ayarlı küçük model ve PaddleOCR-VL | %89,0 ve %82,4 (aynı kırpıntılar) |
-| Süre | Sunucuda ~0,25 sn (GPU'suz), telefonda ~0,45 sn |
+| Exact index (all digits) | **93.8 %** |
+| Returned indices that are correct (with confidence threshold) | 93.2 % |
+| OCR: fine-tuned small model vs PaddleOCR-VL | 89.0 % vs 82.4 % (same crops) |
+| Time | ~0.25 s on a server (no GPU), ~0.45 s on a phone |
 
-Ayrıntı: [docs/OLCUMLER.md](docs/OLCUMLER.md)
+Details (Turkish): [docs/OLCUMLER.md](docs/OLCUMLER.md)
 
-## Hızlı başlangıç
+## Quick start
 
-Modeller [Releases](https://github.com/ksglmehmet/Dogalgaz_Sayac_Okuma_Projesi/releases) sayfasındadır:
+Models are on the [Releases](https://github.com/ksglmehmet/Dogalgaz_Sayac_Okuma_Projesi/releases) page:
 
 ```bash
 python modeller/indir.py --sunucu
 ```
 
-**Komut satırı:**
+**Command line:**
 
 ```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -e "sunucu[yerel]"
-sayac-oku sayac.jpg
+sayac-oku meter.jpg
 ```
 
-**HTTP servisi:**
+**HTTP service:**
 
 ```bash
-cd sunucu && cp env.example .env          # .env içine SAYAC_API_KEY yazın
+cd sunucu && cp env.example .env          # put SAYAC_API_KEY in .env
 docker compose up -d --build
-curl -F foto=@sayac.jpg -H "Authorization: Bearer <anahtar>" http://localhost:30002/sayac-oku
+curl -F foto=@meter.jpg -H "Authorization: Bearer <key>" http://localhost:30002/sayac-oku
 ```
 
-**Mobil:** [docs/MOBIL.md](docs/MOBIL.md)
+**Mobile:** [docs/MOBIL.md](docs/MOBIL.md)
 
-## Depo yapısı
+## Repository layout
 
 ```
-sunucu/     Python paketi: okuma hattı, HTTP servisi, komut satırı, testler, Docker
-mobil/      Flutter paketi (sayac_okuma_hatti) ve örnek uygulama
-egitim/     YOLO ve OCR modellerini kendi verinizle eğitmek
-araclar/    Doğruluk ölçümü, yük testi, Python ↔ Dart eşdeğerliği
-modeller/   Model kartları ve indirme betiği (dosyalar Releases'te)
-docs/       Belgeler
+sunucu/     Python package: reading pipeline, HTTP service, CLI, tests, Docker
+mobil/      Flutter package (sayac_okuma_hatti) and example app
+egitim/     Training the YOLO and OCR models on your own data
+araclar/    Accuracy evaluation, load test, Python ↔ Dart equivalence
+modeller/   Model cards and download script (files are on Releases)
+docs/       Documentation
 ```
 
-**Belgeler:** [Mimari](docs/MIMARI.md) · [Tasarım kararları](docs/TASARIM_KARARLARI.md) ·
-[Kurulum](docs/KURULUM.md) · [API](docs/API.md) · [Mobil](docs/MOBIL.md) ·
-[Veri ve gizlilik](docs/VERI_VE_GIZLILIK.md)
+Code comments and documentation are in Turkish. **Docs:** [Architecture](docs/MIMARI.md) ·
+[Design decisions](docs/TASARIM_KARARLARI.md) · [Setup](docs/KURULUM.md) · [API](docs/API.md) ·
+[Mobile](docs/MOBIL.md) · [Data and privacy](docs/VERI_VE_GIZLILIK.md)
 
-## Veri
+## Data
 
-Eğitim fotoğrafları kişisel veri içerebildiği için yayımlanmaz. Bunlar sayaç seri numarası, barkod ve
-adres olabilir. Yalnızca eğitilmiş modeller paylaşılır. Sorun bildirirken lütfen gerçek sayaç
-fotoğrafı eklemeyin.
+Training photos are not published because they may contain personal data: meter serial numbers,
+barcodes, addresses. Only the trained models and the five examples above are shared. Please don't attach
+real meter photos when reporting issues.
 
-## Lisans
+## License
 
-[AGPL-3.0](LICENSE). Tambur modeli [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) ile
-eğitildi. Değiştirilmiş bir sürümü dağıtır ya da ağ üzerinden sunarsanız kaynak kodunu da paylaşmanız
-gerekir. Ayrıntı: [docs/LISANS_NOTLARI.md](docs/LISANS_NOTLARI.md)
+[AGPL-3.0](LICENSE). The drum model was trained with [Ultralytics YOLO](https://github.com/ultralytics/ultralytics).
+If you distribute a modified version or offer it over a network, you must share its source code too.
+Details (Turkish): [docs/LISANS_NOTLARI.md](docs/LISANS_NOTLARI.md)
